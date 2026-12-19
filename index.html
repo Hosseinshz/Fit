@@ -299,6 +299,9 @@
   .install.show{display:flex}
   .install p{margin:0;font-size:12.5px;font-weight:700;line-height:1.7}
   .install small{display:block;font-weight:500;color:var(--ink2)}
+  .install .acts{display:flex;align-items:center;gap:8px;flex:none}
+  .install .x{width:32px;height:32px;border-radius:50%;border:none;background:var(--soft);color:var(--ink2);font:inherit;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .install .x:active{background:var(--line)}
   .w.prev small{display:block;font-size:10px;color:var(--acc);font-weight:700}
   .actions{padding:10px 14px 22px}
   .pdf-buttons{display:flex;gap:10px}
@@ -365,7 +368,7 @@
 <div id="root"></div>
 <div class="install" id="installBar">
   <p>الهام فیت را به صفحه اصلی گوشی اضافه کن<small>مثل اپ کار می‌کند؛ آفلاین هم برنامه را می‌بینی</small></p>
-  <button class="btn pri sm" type="button" id="installBtn">نصب</button>
+  <div class="acts"><button class="btn pri sm" type="button" id="installBtn">نصب</button><button class="x" type="button" id="installClose" aria-label="بستن">×</button></div>
 </div>
 
 <div class="timer" id="timer">
@@ -1172,6 +1175,41 @@
     html=html.replace(/<title>[\s\S]*?<\/title>/,function(){return '<title>'+esc(c.coach)+' | برنامه تمرینی'+(c.student?' '+esc(c.student):'')+'</title>'});
     return html;
   }
+  /* lz-string (MIT) — فشرده‌سازی لینک */
+  var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
+  var KM=['n','r','u','v','vr'],KE=['s','bw','note','m'],KS=['id','name','tag','chips','ex'];
+  function onlyKeys(o,ks){for(var k in o){if(ks.indexOf(k)<0)return false}return true}
+  function packPlan(c){
+    var meta={};for(var k in c){if(k!=='sessions')meta[k]=c[k]}
+    return [2,meta,(c.sessions||[]).map(function(se){
+      if(!onlyKeys(se,KS))return se;
+      return [se.id,se.name,se.tag,se.chips,(se.ex||[]).map(function(x){
+        if(!onlyKeys(x,KE))return x;
+        return [x.s,x.bw?1:0,x.note||'',(x.m||[]).map(function(m){
+          if(!onlyKeys(m,KM))return m;
+          return [m.n,m.r,m.u==='s'?1:0,m.v||'',m.vr||''];
+        })];
+      })];
+    })];
+  }
+  function unpackPlan(a){
+    var c=a[1];c.sessions=(a[2]||[]).map(function(se){
+      if(!Array.isArray(se))return se;
+      return {id:se[0],name:se[1],tag:se[2],chips:se[3],ex:(se[4]||[]).map(function(x){
+        if(!Array.isArray(x))return x;
+        return {s:x[0],bw:!!x[1],note:x[2],m:(x[3]||[]).map(function(m){
+          if(!Array.isArray(m))return m;
+          return {n:m[0],r:m[1],u:m[2]?'s':'r',v:m[3],vr:m[4]};
+        })};
+      })};
+    });
+    return c;
+  }
+  function encodeZ(c){return LZString.compressToEncodedURIComponent(JSON.stringify(packPlan(c))).replace(/\$/g,'_').replace(/\+/g,'.')}
+  function decodeZ(h){
+    var j=LZString.decompressFromEncodedURIComponent(h.replace(/_/g,'$').replace(/\./g,'+'));
+    var a=JSON.parse(j);if(!Array.isArray(a)||a[0]!==2)throw 0;return unpackPlan(a);
+  }
   function encodeHash(c){
     return btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }
@@ -1192,7 +1230,7 @@
       dl(name,txt,'text/html');
     }
     else if(a==='explink'){
-      var url=location.href.split('#')[0]+'#d='+encodeHash(c);
+      var url=location.href.split('#')[0]+'#z='+encodeZ(c);
       if(/^file:/i.test(location.protocol))toast('این صفحه از روی فایل باز شده؛ لینک فقط وقتی میزبانی بشه کار می‌کنه');
       var done=function(){toast('لینک کپی شد')};
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt('لینک رو کپی کن:',url)})}
@@ -1826,8 +1864,11 @@
   var deferredInstall=null;
   window.addEventListener('beforeinstallprompt',function(ev){
     ev.preventDefault();deferredInstall=ev;
-    var bar=$('#installBar');if(bar)bar.classList.add('show');
+    var bar=$('#installBar'),t=LS.get('ef_inst_x');
+    if(bar&&!(t&&Date.now()-t<7*864e5))bar.classList.add('show');
   });
+  var ic=$('#installClose');
+  if(ic)ic.addEventListener('click',function(){var bar=$('#installBar');if(bar)bar.classList.remove('show');LS.set('ef_inst_x',Date.now())});
   var ib=$('#installBtn');
   if(ib)ib.addEventListener('click',function(){
     if(!deferredInstall){toast('از منوی مرورگر «Add to Home Screen» را بزن');return}
@@ -1841,6 +1882,7 @@
   /* ================= شروع ================= */
   var data=null,pd=document.getElementById('planData');
   if(pd){try{data=JSON.parse(pd.textContent)}catch(e){data=null}}
+  else if(location.hash.indexOf('#z=')===0){try{data=decodeZ(location.hash.slice(3))}catch(e){data=null}}
   else if(location.hash.indexOf('#d=')===0){try{data=decodeHash(location.hash.slice(3))}catch(e){data=null}}
   if(data&&data.sessions&&data.sessions.length){
     var vp=normalize(data);
