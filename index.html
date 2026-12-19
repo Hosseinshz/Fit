@@ -1205,10 +1205,47 @@
     });
     return c;
   }
-  function encodeZ(c){return LZString.compressToEncodedURIComponent(JSON.stringify(packPlan(c))).replace(/\$/g,'_').replace(/\+/g,'.')}
+  /* فرمت ۳: فقط مقدارهای غیرپیش‌فرض + حرکت‌های آماده به‌صورت شماره */
+  function packV3(c){
+    var m=[c.id?String(c.id).slice(-6):'',c.title||'',c.student||'',
+      c.coach&&c.coach!==DEF.coach?c.coach:'',c.ig!=null&&c.ig!==DEF.ig?c.ig:0,c.tg||'',
+      c.tagline!=null&&c.tagline!==DEF.tagline?c.tagline:0,c.msg||'',c.rest&&+c.rest!==60?+c.rest:0];
+    while(m.length&&(m[m.length-1]===''||m[m.length-1]===0))m.pop();
+    return [3,m,(c.sessions||[]).map(function(se){
+      var e=(se.ex||[]).map(function(x){
+        var mv=(x.m||[]).map(function(v){
+          var pi=PRESETS.indexOf(v.n),r=[pi>=0?pi:v.n,v.r];
+          if(v.u==='s'||v.v||v.vr){r.push(v.u==='s'?1:0);if(v.v||v.vr){r.push(v.v||'');if(v.vr)r.push(v.vr)}}
+          return r;
+        });
+        var a=[x.s,mv];
+        if(x.bw||x.note){a.push(x.bw?1:0);if(x.note)a.push(x.note)}
+        return a;
+      });
+      var a=[se.name,se.tag||'',se.chips||'',e];
+      return a;
+    })];
+  }
+  function unpackV3(a){
+    var m=a[1]||[];
+    var c={v:1,id:m[0]||uid(),title:m[1]||'',student:m[2]||'',coach:m[3]||DEF.coach,
+      ig:m[4]!=null&&m[4]!==0?m[4]:DEF.ig,tg:m[5]||'',tagline:m[6]!=null&&m[6]!==0?m[6]:DEF.tagline,msg:m[7]||'',rest:m[8]||60};
+    c.sessions=(a[2]||[]).map(function(se,i){
+      return {id:'s'+i,name:se[0],tag:se[1],chips:se[2],ex:(se[3]||[]).map(function(x){
+        return {s:x[0],bw:!!x[2],note:x[3]||'',m:(x[1]||[]).map(function(v){
+          return {n:typeof v[0]==='number'?(PRESETS[v[0]]||''):v[0],r:v[1],u:v[2]?'s':'r',v:v[3]||'',vr:v[4]||''};
+        })};
+      })};
+    });
+    return c;
+  }
+  function encodeZ(c){return LZString.compressToEncodedURIComponent(JSON.stringify(packV3(c))).replace(/\$/g,'_').replace(/\+/g,'.')}
   function decodeZ(h){
     var j=LZString.decompressFromEncodedURIComponent(h.replace(/_/g,'$').replace(/\./g,'+'));
-    var a=JSON.parse(j);if(!Array.isArray(a)||a[0]!==2)throw 0;return unpackPlan(a);
+    var a=JSON.parse(j);if(!Array.isArray(a))throw 0;
+    if(a[0]===3)return unpackV3(a);
+    if(a[0]===2)return unpackPlan(a);
+    throw 0;
   }
   function encodeHash(c){
     return btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -1232,9 +1269,19 @@
     else if(a==='explink'){
       var url=location.href.split('#')[0]+'#z='+encodeZ(c);
       if(/^file:/i.test(location.protocol))toast('این صفحه از روی فایل باز شده؛ لینک فقط وقتی میزبانی بشه کار می‌کنه');
-      var done=function(){toast('لینک کپی شد')};
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){prompt('لینک رو کپی کن:',url)})}
-      else{prompt('لینک رو کپی کن:',url)}
+      var shorten=function(u){return new Promise(function(res){
+        var t=setTimeout(function(){res(u)},6000);
+        try{fetch('https://is.gd/create.php?format=json&url='+encodeURIComponent(u)).then(function(r){return r.json()}).then(function(j){clearTimeout(t);res(j&&j.shorturl?j.shorturl:u)}).catch(function(){clearTimeout(t);res(u)})}catch(e){clearTimeout(t);res(u)}
+      })};
+      var sp=shorten(url),ok=function(u){toast(u!==url?'لینک کوتاه کپی شد':'لینک کپی شد')},ask=function(u){prompt('لینک رو کپی کن:',u)};
+      toast('در حال کوتاه کردن لینک…');
+      if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+        navigator.clipboard.write([new ClipboardItem({'text/plain':sp.then(function(u){return new Blob([u],{type:'text/plain'})})})]).then(function(){sp.then(ok)},function(){sp.then(ask)});
+      }else{
+        sp.then(function(u){
+          if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){ok(u)},function(){ask(u)})}else ask(u);
+        });
+      }
     }
     else if(a==='exppdf'){closeModal();buildPrint(c);doPrint('all')}
     else if(a==='expjson'){dl(fileName(c,'json'),JSON.stringify(c,null,1),'application/json');toast('پشتیبان دانلود شد')}
